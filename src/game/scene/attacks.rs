@@ -3,13 +3,13 @@ use bevy::prelude::*;
 use crate::game::{
     loading::loading::AssetManager,
     physics::physics_object::PhysicsComponent,
-    scene::internal::{
+    scene::{battle::BattleEvents, internal::{
         bullet_board::BulletBoard,
         dodging::DodgingPhaseManager,
         health::Damage,
         helpers::{despawn::DespawnInMenu, menu_item::MenuItem},
         menu_transition::MenuTransition,
-    },
+    }},
 };
 
 pub struct AttacksPlugin;
@@ -146,6 +146,7 @@ pub fn spawn_shovels(
     mut dodge_manager: ResMut<DodgingPhaseManager>,
     asset_manager: Res<AssetManager>,
     mut shovel_atk: ResMut<ShovelAttack>,
+    battle_events: Res<BattleEvents>,
 ) {
     let shovel_count = (bullet_board.target_width / 10 as f32) as i32;
     let spacing = 10.0;
@@ -205,7 +206,10 @@ pub fn spawn_shovels(
             },
         ));
     }
+
+    commands.run_system_with(battle_events.shovel_attack_inner_id, 0.0);
 }
+
 pub fn shovel_attack(
     mut commands: Commands,
     mut time: Res<Time<Fixed>>,
@@ -214,9 +218,22 @@ pub fn shovel_attack(
     bullet_board: Res<BulletBoard>,
     asset_manager: Res<AssetManager>,
 ) {
-    attack.timer += time.delta_secs();
+    shovel_attack_inner(In(time.delta_secs()), commands, attack, shovel_query, bullet_board, asset_manager);
+}
+
+pub fn shovel_attack_inner(
+    delta_secs: In<f32>,
+    mut commands: Commands,
+    mut attack: ResMut<ShovelAttack>,
+    mut shovel_query: Query<(&mut PhysicsComponent, &mut Shovel)>,
+    bullet_board: Res<BulletBoard>,
+    asset_manager: Res<AssetManager>,
+) {
+    let delta_secs = *delta_secs;
+    
+    attack.timer += delta_secs;
     for (mut p, mut s) in shovel_query.iter_mut() {
-        s.timer -= time.delta_secs();
+        s.timer -= delta_secs;
         if s.timer <= 0. {
             s.timer = 0.;
         }

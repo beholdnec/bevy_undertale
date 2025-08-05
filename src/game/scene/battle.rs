@@ -7,19 +7,18 @@ use crate::game::{
     physics::physics_object::PhysicsComponent,
     scene::{
         attacks::{
-            AttacksPlugin, attack_1, enter_attack_1, enter_shovel_attack, shovel_attack,
-            spawn_shovels,
+            attack_1, enter_attack_1, enter_shovel_attack, shovel_attack, shovel_attack_inner, spawn_shovels, AttacksPlugin
         },
         internal::{
             attack::Attack,
             bullet_board::BulletBoard,
             death::restart_screen::RestartPlugin,
-            decisions::{Decision, DecisionMenu, Decisions, remove_decisions},
+            decisions::{remove_decisions, Decision, DecisionMenu, Decisions},
             dodging::DodgingPhaseManager,
-            enemy_health::{EnemyHealthPlugin, manage_enemy_healthbar},
+            enemy_health::{manage_enemy_healthbar, EnemyHealthPlugin},
             health::DamagePlugin,
             helpers::{
-                despawn::{DespawnPlugin, despawn_objects},
+                despawn::{despawn_objects, DespawnPlugin},
                 menu_item::MenuItem,
             },
             menu::{MenuPlugin, MenuState},
@@ -46,6 +45,7 @@ pub struct BattleEvents {
     pub advance_attacks: SystemId,
     pub attacks: Vec<Attack>,
     pub despawn_projectiles: SystemId,
+    pub shovel_attack_inner_id: SystemId<In<f32>>,
 }
 impl FromWorld for BattleEvents {
     fn from_world(world: &mut World) -> Self {
@@ -70,6 +70,7 @@ impl FromWorld for BattleEvents {
             events: events,
             attacks: attacks,
             despawn_projectiles: world.register_system(despawn_objects),
+            shovel_attack_inner_id: world.register_system(shovel_attack_inner),
         }
     }
 }
